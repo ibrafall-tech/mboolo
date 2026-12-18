@@ -1,9 +1,50 @@
-node_modules
-dist
-dev-dist
-test-results
-playwright-report
-.env
-.env.local
-*.log
+# Dépendances
+node_modules/
+
+# Builds et caches
+dist/
+dev-dist/
+.vite/
 *.tsbuildinfo
+.eslintcache
+coverage/
+
+# Tests
+test-results/
+playwright-report/
+blob-report/
+playwright/.cache/
+
+# Variables d'environnement : seul .env.example est publié
+.env
+.env.*
+!.env.example
+
+# Vercel (identifiants du projet lié localement)
+.vercel/
+
+# Données et sauvegardes locales : jamais publiées
+mboolo-sauvegarde-*.json
+*.backup.json
+backups/
+*.csv
+*.pdf
+
+# Clés et certificats
+*.pem
+*.key
+*.p12
+
+# Journaux et fichiers temporaires
+*.log
+npm-debug.log*
+*.tmp
+.cache/
+
+# Environnement de développement local
+.claude/
+.idea/
+.vscode/*
+!.vscode/extensions.json
+.DS_Store
+Thumbs.db

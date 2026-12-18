@@ -85,8 +85,10 @@ export function drawOrder<T>(items: readonly T[], seed: number): T[] {
 }
 
 /**
- * Après une pause, décale les échéances des tours non commencés pour que le premier
- * tombe au plus tôt à `from`. Les tours ayant déjà des opérations ne bougent pas.
+ * Après une pause, décale les échéances pour que le premier tour non commencé tombe au plus tôt à `from`.
+ * Les tours antérieurs, déjà commencés, ne bougent pas. Tous les tours suivants sont décalés du même
+ * nombre de pas (y compris ceux qui ont reçu un paiement en avance) afin que le calendrier reste dans
+ * l'ordre ; seuls les tours dont la distribution est déjà enregistrée gardent leur date.
  */
 export function shiftOpenPeriods(
   periods: readonly Period[],
@@ -94,12 +96,13 @@ export function shiftOpenPeriods(
   rules: TontineRules,
   from: ISODate,
 ): { periodId: ID; dueDate: ISODate }[] {
-  const touched = new Set(ops.map((o) => o.periodId));
+  const touched = new Set(ops.filter((o) => o.periodId).map((o) => o.periodId));
+  const paidOut = new Set(ops.filter((o) => o.type === 'payout' && o.status !== 'voided').map((o) => o.periodId));
   const sorted = [...periods].sort((a, b) => a.index - b.index);
   const open = sorted.filter((p) => !touched.has(p.id) && compareISO(p.dueDate, from) < 0);
   if (open.length === 0) return [];
   const firstOpen = sorted.findIndex((p) => p.id === open[0]!.id);
-  const pending = sorted.slice(firstOpen).filter((p) => !touched.has(p.id));
+  const pending = sorted.slice(firstOpen).filter((p) => !paidOut.has(p.id));
   // Trouve le premier rang k tel que la date calculée soit ≥ from.
   let k = pending[0]!.index;
   while (compareISO(dueDateFor(rules.startDate, rules.frequency, k), from) < 0) k++;

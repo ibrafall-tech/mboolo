@@ -7,7 +7,7 @@ import { useFeedback } from '@/ui/feedback';
 import { TontinePicker } from './pickers';
 import { useAllBundles } from '@/data/hooks';
 import { DomainError, recordPayout, uid } from '@/data/repo';
-import { nextPayoutPeriod, summarizePeriod } from '@/domain/ledger';
+import { computeBalance, nextPayoutPeriod, summarizePeriod } from '@/domain/ledger';
 import { formatDateShort, isValidISODate, todayISO } from '@/domain/dates';
 import { formatMoney } from '@/domain/money';
 import { PAYMENT_METHODS, methodLabel } from '@/i18n/labels';
@@ -42,6 +42,8 @@ export default function PayoutSheet({ tontineId: initialTontine, periodId: initi
   const period = bundle ? (pending.find((p) => p.id === periodId) ?? nextPayoutPeriod(bundle.periods, bundle.ops)) : undefined;
   const summary = bundle && period ? summarizePeriod(period, bundle.ops, today, bundle.tontine.rules.graceDays) : undefined;
   const beneficiary = bundle?.members.find((m) => m.id === period?.beneficiaryId);
+  const balance = bundle ? computeBalance(bundle.ops).balance : 0;
+  const overBalance = amount !== null && amount > balance;
 
   const pk = period?.id;
   const filled = useRef<string | undefined>(undefined);
@@ -116,6 +118,11 @@ export default function PayoutSheet({ tontineId: initialTontine, periodId: initi
             error={error}
             hint={summary && amount !== null && amount !== summary.expected ? t('Différent du montant prévu ({amount}). C’est possible : le registre gardera les deux.', { amount: formatMoney(summary.expected) }) : undefined}
           />
+          {overBalance && (
+            <p role="status" className="-mt-2 rounded-[14px] bg-ochre-100 p-3 text-[14px] text-ochre-700">
+              {t('Ce montant dépasse le solde comptable de la tontine ({amount}). Vérifiez que toutes les cotisations reçues ont bien été saisies.', { amount: formatMoney(balance) })}
+            </p>
+          )}
           <ChoiceChips label={t('Moyen de remise')} value={method} onChange={setMethod} options={PAYMENT_METHODS.map((m) => ({ value: m, label: methodLabel(m) }))} />
           <TextField label={t('Date de remise')} type="date" value={date} max={today} onChange={(e) => setDate(e.target.value)} />
           <TextField label={t('Référence ou commentaire')} optional value={note} onChange={(e) => setNote(e.target.value)} maxLength={300} />

@@ -100,7 +100,7 @@ Aucune n'est nécessaire. Le fichier `.env.example` liste celles réservées à 
 ```powershell
 npm test
 ```
-Tests unitaires et d'intégration (39) : montants, calendrier, paiements intégraux, partiels, en avance, en retard, dispenses, membres désactivés, soldes, distributions, rotations, tirage au sort, versions de règles, pauses, annulations, rectifications, doublons, sauvegarde/restauration, jeu de démonstration.
+Tests unitaires et d'intégration (63, dont 24 ajoutés lors de l'audit de mise en production dans `src/data/audit.test.ts`) : montants (décimales refusées), calendrier, paiements intégraux, partiels, en avance, en retard, dispenses, membres désactivés, soldes, distributions, rotations, tirage au sort, versions de règles, pauses, annulations, rectifications, doublons, sauvegarde/restauration, jeu de démonstration.
 
 ```powershell
 npx playwright install chromium webkit
@@ -111,9 +111,10 @@ Tests de bout en bout sur la version de production (build + preview), en profils
 - annulation et rectification traçables ;
 - manifeste, service worker, rechargement **hors ligne** et saisie hors ligne ;
 - absence de débordement horizontal sur 14 écrans à 360, 375, 390, 414, 430, 768, 1024, 1280 et 1440 px ;
-- nom accessible pour chaque bouton et lien.
+- nom accessible pour chaque bouton et lien ;
+- (`tests/e2e/audit.spec.ts`) modification des règles et journal avant/après lisible, exports PDF et CSV vérifiés (en-têtes, BOM, colonnes, montants entiers), sauvegarde téléchargée puis restaurée, fichier altéré refusé, aucun montant tronqué à 360 px.
 
-Mesure Lighthouse (mobile simulé, version de production) : performance 93, accessibilité 100, bonnes pratiques 100.
+Mesure Lighthouse (mobile simulé, version de production, avant l'audit de décembre 2026) : performance 93, accessibilité 100, bonnes pratiques 100. Elle n'a pas été relancée depuis.
 
 ## Build et déploiement
 
@@ -125,7 +126,8 @@ npm run preview
 Le dossier `dist/` est un site statique. Pour le déployer (Netlify, Vercel, Cloudflare Pages, nginx…) :
 - servir en **HTTPS** (obligatoire pour le service worker, sauf sur `localhost`) ;
 - rediriger toutes les routes inconnues vers `/index.html` (application monopage) ;
-- servir `sw.js` et `index.html` sans cache long (`Cache-Control: no-cache`) ; les fichiers de `assets/` peuvent être mis en cache longtemps (noms versionnés).
+- servir `sw.js` et `index.html` sans cache long (`Cache-Control: no-cache`) ; les fichiers de `assets/` peuvent être mis en cache longtemps (noms versionnés) ;
+- la version de production embarque une politique de sécurité du contenu (CSP, balise `meta`) qui n'autorise que les ressources de l'application elle-même. Si possible, ajoutez aussi côté serveur `X-Content-Type-Options: nosniff`, `Referrer-Policy: no-referrer` et `Content-Security-Policy: frame-ancestors 'none'` (non applicable par balise `meta`). Le jour où un backend est branché, ajoutez son domaine à `connect-src` dans `vite.config.ts`.
 
 Mises à jour : quand une nouvelle version est déployée, un bandeau « Une nouvelle version de Mboolo est prête » propose de mettre à jour ; rien n'est rechargé sans l'accord de l'utilisateur.
 
@@ -195,5 +197,7 @@ scripts/         Génération des icônes
 - **Wolof** : l'architecture est prête, la traduction reste à faire par une personne locutrice.
 - **Pénalités** : indicatives uniquement, jamais calculées ni prélevées.
 - Les dates d'échéance mensuelles conservent le jour choisi (le 31 devient le dernier jour des mois courts) ; il n'y a pas de gestion des jours fériés.
+- La **tolérance avant retard** est celle des règles en vigueur : la modifier change aussi le statut « en retard » des tours passés (les montants, eux, restent ceux de chaque tour).
+- Une tontine personnalisée **avec bénéficiaires** compte un tour par membre, comme une tontine tournante ; pour plusieurs cycles, créez une nouvelle tontine à la fin du cycle.
 - Dans les tests, le WebKit de Playwright sous Windows a un IndexedDB très lent (≈15 ms par écriture) : le chargement de la démonstration y prend une dizaine de secondes. Ce n'est pas représentatif de Safari sur iPhone, mais un test sur un appareil iOS réel reste recommandé.
 - Le texte de confidentialité décrit le fonctionnement de l'application ; il ne constitue pas un avis juridique ni une attestation de conformité (par exemple à la loi sénégalaise n° 2008-12 sur les données personnelles).

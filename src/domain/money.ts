@@ -36,7 +36,11 @@ export function formatAmount(amount: Money): string {
  * Renvoie null si la saisie est vide, contient des décimales ou n'est pas un nombre.
  */
 export function parseMoney(input: string): Money | null {
-  const cleaned = input.replace(/[\s\u00A0\u202F.]/g, '').replace(/fcfa|cfa|f$/i, '');
+  const body = input.trim().replace(/\s*(fcfa|cfa|f)$/i, '').replace(/[\s\u00A0\u202F]/g, '');
+  // Le point n'est accepté que comme séparateur de milliers (« 10.000 ») : « 1.5 » ou « 10,50 »
+  // sont refusés au lieu d'être lus silencieusement comme 15 ou 1050 (le franc CFA n'a pas de décimales).
+  if (body.includes('.') && !/^\d{1,3}(\.\d{3})+$/.test(body)) return null;
+  const cleaned = body.replace(/\./g, '');
   if (cleaned === '' || !/^\d+$/.test(cleaned)) return null;
   const value = Number(cleaned);
   if (!Number.isSafeInteger(value) || value > MAX_AMOUNT) return null;

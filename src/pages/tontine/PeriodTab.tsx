@@ -8,7 +8,7 @@ import { useFeedback } from '@/ui/feedback';
 import { setExemption, DomainError } from '@/data/repo';
 import { summarizePeriod } from '@/domain/ledger';
 import { compareISO, formatDate, relativeDay } from '@/domain/dates';
-import { formatMoney } from '@/domain/money';
+import { formatAmount, formatMoney } from '@/domain/money';
 import { methodLabel } from '@/i18n/labels';
 import { t } from '@/i18n';
 import { cx } from '@/lib/cx';
@@ -84,9 +84,9 @@ export default function PeriodTab({ view, today }: { view: TontineView; today: s
         </div>
 
         <Card className="mb-4 grid grid-cols-3 divide-x divide-line text-center">
-          <Mini label={t('Attendu')} value={formatMoney(s.expected)} />
-          <Mini label={t('Confirmé')} value={formatMoney(s.confirmed)} />
-          <Mini label={t('Reste')} value={formatMoney(s.remaining)} tone={s.remaining > 0 && !isFuture ? 'clay' : undefined} />
+          <Mini label={t('Attendu')} value={s.expected} />
+          <Mini label={t('Confirmé')} value={s.confirmed} />
+          <Mini label={t('Reste')} value={s.remaining} tone={s.remaining > 0 && !isFuture ? 'clay' : undefined} />
         </Card>
 
         <h3 className="sr-only">{t('Membres et cotisations')}</h3>
@@ -99,7 +99,7 @@ export default function PeriodTab({ view, today }: { view: TontineView; today: s
             const name = mv.person.fullName;
             return (
               <div key={m.membershipId} className="flex items-center gap-3 px-3 py-3 sm:px-4">
-                <Avatar name={name} muted={exempted} />
+                <span className="hidden shrink-0 min-[400px]:block"><Avatar name={name} muted={exempted} /></span>
                 <div className="min-w-0 flex-1">
                   <p className={cx('truncate font-semibold', exempted && 'text-muted')}>{name}</p>
                   <div className="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-1">
@@ -195,11 +195,15 @@ export default function PeriodTab({ view, today }: { view: TontineView; today: s
   );
 }
 
-function Mini({ label, value, tone }: { label: string; value: string; tone?: 'clay' }) {
+function Mini({ label, value, tone }: { label: string; value: number; tone?: 'clay' }) {
   return (
     <div className="min-w-0 px-2 py-3">
       <p className="text-[13px] text-muted">{label}</p>
-      <p className={cx('tabular text-[15px] font-semibold break-words sm:text-[16px]', tone === 'clay' ? 'text-clay-700' : 'text-ink')}>{value}</p>
+      {/* Le montant et la devise sur deux lignes : « 160 000 FCFA » ne se coupe jamais au milieu sur 360 px. */}
+      <p className={cx('tabular font-display text-[17px] leading-tight font-semibold sm:text-[19px]', tone === 'clay' ? 'text-clay-700' : 'text-ink')}>
+        {formatAmount(value)}
+        <span className="block font-sans text-[12px] font-medium text-muted sm:ml-1 sm:inline">FCFA</span>
+      </p>
     </div>
   );
 }

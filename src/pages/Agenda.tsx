@@ -113,7 +113,7 @@ function Row({ i, today }: { i: AgendaItem; today: string }) {
       </span>
       <div className="min-w-0 flex-1">
         <p className={cx('truncate font-semibold', i.done && 'text-muted')}>
-          {i.kind === 'payout' ? (i.done ? t('Distribué à {name}', { name: i.title }) : t('Distribution à {name}', { name: i.title })) : t('Cotisations · tour {n}', { n: i.turn })}
+          {i.kind === 'payout' ? (i.done ? t('Distribué à {name}', { name: i.title }) : t('Distribution à {name}', { name: i.title })) : (i.rotation ? t('Cotisations · tour {n}', { n: i.turn }) : t('Cotisations · période {n}', { n: i.turn }))}
           {i.kind === 'late' && <span className="font-semibold text-clay-700"> · {t('retards')}</span>}
         </p>
         <p className="truncate text-[13.5px] text-muted">{i.tontineName}{i.detail ? ` · ${t('{d} payés', { d: i.detail })}` : ''}</p>

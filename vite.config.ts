@@ -10,6 +10,18 @@ export default defineConfig({
   define: { __APP_VERSION__: JSON.stringify(pkg.version) },
   resolve: { alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) } },
   plugins: [
+    // Politique de sécurité du contenu, uniquement dans la version de production (le serveur de
+    // développement injecte des scripts en ligne). Tout est servi par l'application elle-même :
+    // aucun script, police ni appel réseau tiers. À élargir (connect-src) le jour où un backend est branché.
+    {
+      name: 'mboolo-csp',
+      apply: 'build',
+      transformIndexHtml: (html: string) =>
+        html.replace(
+          '<meta charset="UTF-8" />',
+          `<meta charset="UTF-8" />\n    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'" />`,
+        ),
+    },
     react(),
     tailwindcss(),
     VitePWA({
@@ -25,7 +37,8 @@ export default defineConfig({
         start_url: '/',
         scope: '/',
         display: 'standalone',
-        orientation: 'portrait',
+        // Pas de verrouillage d'orientation : la mise en page s'adapte aux tablettes en paysage.
+        orientation: 'any',
         background_color: '#F7F5EF',
         theme_color: '#F7F5EF',
         categories: ['finance', 'productivity'],

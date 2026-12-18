@@ -99,7 +99,8 @@ export default function Wizard() {
     setErrors((e) => ({ ...e, [k]: '' }));
   };
 
-  const periodsCount = draft.type === 'rotating' ? draft.members.length : draft.periods;
+  // Avec un bénéficiaire par tour, le cycle compte un tour par membre : personne n'est oublié et aucun tour n'est orphelin.
+  const periodsCount = rotation ? draft.members.length : draft.periods;
   const order = draft.members;
 
   function validate(): boolean {
@@ -108,7 +109,7 @@ export default function Wizard() {
       if (!draft.name.trim()) e.name = t('Donnez un nom à la tontine, par exemple « Tontine de la famille ».');
       if (!draft.amount || draft.amount <= 0) e.amount = t('Indiquez le montant que chaque membre verse.');
       if (!isValidISODate(draft.startDate)) e.startDate = t('Choisissez une date valide.');
-      if (draft.type !== 'rotating' && (!draft.periods || draft.periods < 1 || draft.periods > 520)) e.periods = t('Entre 1 et 520 périodes.');
+      if (!rotation && (!draft.periods || draft.periods < 1 || draft.periods > 520)) e.periods = t('Entre 1 et 520 périodes.');
     }
     if (stepKey === t('Membres') && draft.members.length < 2) e.members = t('Ajoutez au moins deux membres.');
     setErrors(e);
@@ -172,7 +173,7 @@ export default function Wizard() {
           hasRotation: rotation,
           graceDays: draft.graceDays,
           goal: draft.type === 'savings' ? (draft.goal ?? undefined) : undefined,
-          allowWithdrawals: draft.type !== 'rotating' && draft.allowWithdrawals,
+          allowWithdrawals: !rotation && draft.allowWithdrawals,
           penalty: { enabled: false, amount: 0 },
           orderLocked: false,
         },
@@ -283,10 +284,10 @@ export default function Wizard() {
               options={(draft.type === 'custom' ? (['daily', 'weekly', 'biweekly', 'monthly'] as const) : (['weekly', 'biweekly', 'monthly'] as const)).map((f) => ({ value: f, label: frequencyLabel(f) }))}
             />
             <TextField label={t('Date de la première échéance')} type="date" value={draft.startDate} onChange={(e) => set('startDate', e.target.value)} error={errors.startDate} hint={draft.frequency === 'monthly' && isValidISODate(draft.startDate) ? t('Les échéances suivantes tomberont le {d} de chaque mois.', { d: Number(draft.startDate.slice(8)) }) : undefined} />
-            {draft.type !== 'rotating' && (
+            {!rotation && (
               <TextField label={t('Nombre de périodes')} type="number" inputMode="numeric" min={1} max={520} value={String(draft.periods)} onChange={(e) => set('periods', Number(e.target.value))} error={errors.periods} hint={t('Par exemple 12 pour une année de cotisations mensuelles.')} />
             )}
-            {draft.type === 'rotating' && <p className="rounded-[14px] bg-sage-50 p-3 text-[14.5px] text-forest">{t('Le cycle comptera autant de tours que de membres : chacun reçoit une fois.')}</p>}
+            {rotation && <p className="rounded-[14px] bg-sage-50 p-3 text-[14.5px] text-forest">{t('Le cycle comptera autant de tours que de membres : chacun reçoit une fois.')}</p>}
             {draft.type === 'savings' && (
               <>
                 <MoneyField label={t('Objectif de collecte')} value={draft.goal} onChange={(v) => set('goal', v)} hint={t('Facultatif. Pour suivre la progression du groupe.')} />

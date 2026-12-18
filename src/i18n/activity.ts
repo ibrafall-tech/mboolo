@@ -1,7 +1,7 @@
 import { t } from './index';
-import { opTypeLabel } from './labels';
+import { methodLabel, opTypeLabel } from './labels';
 import { formatMoney } from '@/domain/money';
-import type { ActivityEntry, OperationType } from '@/domain/types';
+import type { ActivityEntry, OperationType, PaymentMethod } from '@/domain/types';
 
 const m = (v: unknown) => formatMoney(Number(v ?? 0));
 
@@ -65,4 +65,63 @@ export function describeActivity(a: ActivityEntry): string {
 
 export function isFinancial(a: ActivityEntry): boolean {
   return a.kind.startsWith('contribution') || a.kind.startsWith('payout') || a.kind.startsWith('withdrawal') || a.kind.startsWith('adjustment') || a.kind.startsWith('operation');
+}
+
+export interface ChangeLine {
+  label: string;
+  before: string;
+  after: string;
+}
+
+const FIELD_LABELS: Record<string, string> = {
+  name: 'Nom',
+  description: 'Description',
+  fullName: 'Nom',
+  phone: 'Téléphone',
+  email: 'E-mail',
+  amount: 'Montant',
+  date: 'Date',
+  method: 'Moyen',
+  reference: 'Référence',
+  graceDays: 'Tolérance avant retard',
+  goal: 'Objectif',
+  allowWithdrawals: 'Retraits',
+  orderLocked: 'Ordre de passage',
+  penalty: 'Pénalité indicative',
+  effectiveFromPeriod: 'Appliquée dès le tour',
+};
+
+function show(key: string, v: unknown): string {
+  if (v === undefined || v === null || v === '') return '—';
+  if (key === 'amount' || key === 'goal') return formatMoney(Number(v));
+  if (key === 'method') return methodLabel(v as PaymentMethod);
+  if (key === 'graceDays') return t('{n} j', { n: Number(v) });
+  if (key === 'effectiveFromPeriod') return String(Number(v) + 1);
+  if (key === 'allowWithdrawals') return v ? t('Autorisés') : t('Non autorisés');
+  if (key === 'orderLocked') return v ? t('Verrouillé') : t('Modifiable');
+  if (key === 'penalty') {
+    const p = v as { enabled?: boolean; amount?: number };
+    return p.enabled ? formatMoney(Number(p.amount ?? 0)) : t('Aucune');
+  }
+  return String(v);
+}
+
+/**
+ * Valeurs avant/après d'une entrée du journal, lisibles par une personne (libellés français,
+ * montants formatés) : seules les valeurs qui ont réellement changé sont listées.
+ */
+export function describeChanges(a: ActivityEntry): ChangeLine[] {
+  const before = a.before;
+  const after = a.after;
+  if (typeof before !== 'object' || typeof after !== 'object' || !before || !after) return [];
+  const b = before as Record<string, unknown>;
+  const n = after as Record<string, unknown>;
+  const lines: ChangeLine[] = [];
+  for (const key of Object.keys(FIELD_LABELS)) {
+    if (!(key in b) && !(key in n)) continue;
+    const from = show(key, b[key]);
+    const to = show(key, n[key]);
+    if (from !== to) lines.push({ label: t(FIELD_LABELS[key]!), before: from, after: to });
+  }
+  return lines;
 }

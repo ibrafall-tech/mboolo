@@ -91,8 +91,12 @@ export default function OperationSheet({ id, onClose }: { id: ID; onClose: () =>
   }
 
   async function doVerify() {
-    await verifyOperation(op.id);
-    toast({ message: t('Versement vérifié et compté.') });
+    try {
+      await verifyOperation(op.id);
+      toast({ message: t('Versement vérifié et compté.') });
+    } catch (e) {
+      toast({ message: e instanceof DomainError ? e.message : t('La vérification a échoué.'), tone: 'error' });
+    }
   }
 
   const tone = op.status === 'confirmed' ? 'green' : op.status === 'to_verify' ? 'slate' : 'clay';

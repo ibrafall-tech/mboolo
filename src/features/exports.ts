@@ -43,13 +43,13 @@ export function exportMembersCSV(v: TontineView, today = todayISO()) {
   const { tontine, members, periods, ops } = v.bundle;
   const rows: (string | number | undefined)[][] = [['Nom', 'Téléphone', 'E-mail', 'Statut', 'Ajouté le', 'Tour de passage', 'Total versé (FCFA)', 'Reste dû à date (FCFA)', 'Reçu en distribution (FCFA)']];
   for (const m of members) {
-    let paid = 0;
+    // Total versé : toutes les cotisations confirmées du membre, y compris sur un tour où il n'était pas appelé.
+    const paid = ops.filter((o) => o.type === 'contribution' && o.status === 'confirmed' && o.membershipId === m.id).reduce((a, o) => a + o.amount, 0);
     let due = 0;
     for (const p of periods) {
+      if (p.dueDate > today) continue;
       const s = summarizePeriod(p, ops, today, tontine.rules.graceDays).members.find((x) => x.membershipId === m.id);
-      if (!s) continue;
-      paid += s.confirmed;
-      if (p.dueDate <= today) due += s.remaining;
+      if (s) due += s.remaining;
     }
     const received = ops.filter((o) => o.type === 'payout' && o.status === 'confirmed' && o.membershipId === m.id).reduce((a, o) => a + o.amount, 0);
     const turn = periods.find((p) => p.beneficiaryId === m.id);
@@ -77,8 +77,9 @@ export async function exportReportPDF(v: TontineView, today = todayISO()) {
   const H = doc.internal.pageSize.getHeight();
   const M = 48;
   let y = M;
-  // jsPDF (polices standard) ne gère pas l'espace fine insécable : on la remplace.
-  const money = (n: number) => formatMoney(n).replace(/[\u202F\u00A0]/g, ' ');
+  // Les polices standard de jsPDF (WinAnsi) ne contiennent ni l'espace fine insécable ni le signe
+  // moins typographique (U+2212) : sans remplacement, un solde négatif s'imprimerait illisible.
+  const money = (n: number) => formatMoney(n).replace(/[\u202F\u00A0]/g, ' ').replace(/\u2212/g, '-');
   const green: [number, number, number] = [36, 78, 67];
 
   const ensure = (h: number) => {

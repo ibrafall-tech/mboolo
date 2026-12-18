@@ -1,4 +1,4 @@
-import { createContext, useCallback, useContext, useRef, useState, type ReactNode } from 'react';
+import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from 'react';
 import { CheckCircle2, AlertTriangle, Info } from 'lucide-react';
 import { Sheet } from './Sheet';
 import { Button } from './Button';
@@ -48,6 +48,21 @@ export function FeedbackProvider({ children }: { children: ReactNode }) {
 
   const dismiss = useCallback((id: number) => setToasts((ts) => ts.filter((t) => t.id !== id)), []);
 
+  // Les feuilles sont des <dialog> modaux, rendus dans la « top layer » du navigateur : sans précaution,
+  // un message affiché pendant qu'une feuille est ouverte (correction, annulation…) serait caché dessous.
+  // La zone des messages est donc elle-même placée dans la top layer (API Popover), au-dessus de tout.
+  const region = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const el = region.current;
+    if (!el || !('showPopover' in el)) return;
+    try {
+      if (el.matches(':popover-open')) el.hidePopover();
+      if (toasts.length > 0) el.showPopover();
+    } catch {
+      /* navigateur sans prise en charge complète : la zone reste affichée normalement */
+    }
+  }, [toasts]);
+
   const toast = useCallback(
     (t: ToastInput) => {
       const id = ++seq.current;
@@ -87,8 +102,10 @@ export function FeedbackProvider({ children }: { children: ReactNode }) {
     <Ctx.Provider value={{ toast, confirm }}>
       {children}
       <div
+        ref={region}
+        popover="manual"
         aria-live="polite"
-        className="pointer-events-none fixed inset-x-0 bottom-[calc(84px+env(safe-area-inset-bottom))] z-50 flex flex-col items-center gap-2 px-4 lg:bottom-6"
+        className="pointer-events-none fixed inset-x-0 top-auto bottom-[calc(84px+env(safe-area-inset-bottom))] z-50 m-0 flex h-auto w-full flex-col items-center gap-2 overflow-visible border-0 bg-transparent p-0 px-4 text-inherit lg:bottom-6"
       >
         {toasts.map((t) => {
           const Icon = t.tone === 'error' ? AlertTriangle : t.tone === 'info' ? Info : CheckCircle2;

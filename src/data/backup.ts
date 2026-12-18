@@ -1,5 +1,6 @@
 import { db } from './db';
 import { uid } from './repo';
+import { isValidISODate } from '@/domain/dates';
 import type { ActivityEntry, Membership, Operation, Period, Person, Tontine } from '@/domain/types';
 
 export const BACKUP_FORMAT = 1;
@@ -33,6 +34,13 @@ export interface BackupCheck {
   summary?: { tontines: number; people: number; operations: number; exportedAt: string };
 }
 
+const TONTINE_TYPES = new Set<unknown>(['rotating', 'savings', 'custom']);
+const TONTINE_STATUSES = new Set<unknown>(['active', 'paused', 'closed']);
+const FREQUENCIES = new Set<unknown>(['daily', 'weekly', 'biweekly', 'monthly']);
+const OP_TYPES = new Set<unknown>(['contribution', 'payout', 'withdrawal', 'adjustment']);
+const OP_STATUSES = new Set<unknown>(['confirmed', 'to_verify', 'voided']);
+const isPositiveMoney = (v: unknown) => typeof v === 'number' && Number.isSafeInteger(v) && v > 0;
+
 const isObj = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null && !Array.isArray(v);
 const hasIds = (arr: unknown): arr is { id: string }[] => Array.isArray(arr) && arr.every((x) => isObj(x) && typeof x.id === 'string');
 
@@ -55,10 +63,36 @@ export function checkBackup(raw: string): BackupCheck {
   const pIds = new Set(b.data.people.map((p) => p.id));
   const mIds = new Set(b.data.memberships.map((m) => m.id));
   if (b.data.memberships.some((m) => !tIds.has(m.tontineId) || !pIds.has(m.personId))) return { ok: false, error: 'Sauvegarde incohérente : membre sans tontine.' };
-  if (b.data.periods.some((p) => !tIds.has(p.tontineId))) return { ok: false, error: 'Sauvegarde incohérente : période orpheline.' };
+  // Chaque champ lu par les écrans et les calculs est contrôlé : un fichier abîmé ou modifié à la main
+  // est refusé ici plutôt que de faire planter l'application après restauration.
+  for (const t of b.data.tontines) {
+    const r = t.rules as unknown;
+    if (typeof t.name !== 'string' || !TONTINE_TYPES.has(t.type) || !TONTINE_STATUSES.has(t.status) || !isObj(r) || !Array.isArray(t.ruleHistory)) {
+      return { ok: false, error: 'Sauvegarde invalide : tontine mal formée.' };
+    }
+    const rules = t.rules;
+    if (!isPositiveMoney(rules.amount) || !FREQUENCIES.has(rules.frequency) || !isValidISODate(String(rules.startDate)) || !Number.isSafeInteger(rules.graceDays) || !isObj(rules.penalty)) {
+      return { ok: false, error: 'Sauvegarde invalide : règles de tontine incorrectes.' };
+    }
+  }
+  if (b.data.people.some((p) => typeof p.fullName !== 'string')) return { ok: false, error: 'Sauvegarde invalide : membre sans nom.' };
+  const perIds = new Set(b.data.periods.map((p) => p.id));
+  for (const p of b.data.periods) {
+    if (!tIds.has(p.tontineId)) return { ok: false, error: 'Sauvegarde incohérente : période orpheline.' };
+    if (!Number.isSafeInteger(p.index) || !isValidISODate(String(p.dueDate)) || !Number.isSafeInteger(p.expectedPerMember) || p.expectedPerMember < 0 || !Array.isArray(p.eligible) || !Array.isArray(p.exempted)) {
+      return { ok: false, error: 'Sauvegarde invalide : période mal formée.' };
+    }
+  }
   for (const o of b.data.operations) {
-    if (!tIds.has(o.tontineId) || (o.membershipId && !mIds.has(o.membershipId))) return { ok: false, error: 'Sauvegarde incohérente : opération orpheline.' };
+    if (!tIds.has(o.tontineId) || (o.membershipId && !mIds.has(o.membershipId)) || (o.periodId && !perIds.has(o.periodId))) return { ok: false, error: 'Sauvegarde incohérente : opération orpheline.' };
     if (!Number.isSafeInteger(o.amount)) return { ok: false, error: 'Sauvegarde invalide : montant non entier.' };
+    if (!OP_TYPES.has(o.type) || !OP_STATUSES.has(o.status) || !isValidISODate(String(o.date)) || typeof o.clientRequestId !== 'string') {
+      return { ok: false, error: 'Sauvegarde invalide : opération mal formée.' };
+    }
+    if (o.type !== 'adjustment' && o.amount <= 0) return { ok: false, error: 'Sauvegarde invalide : montant négatif.' };
+  }
+  if (new Set(b.data.operations.map((o) => o.clientRequestId)).size !== b.data.operations.length) {
+    return { ok: false, error: 'Sauvegarde invalide : opérations en double.' };
   }
   return {
     ok: true,

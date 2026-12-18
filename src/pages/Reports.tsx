@@ -55,6 +55,8 @@ function Overview({ views }: { views: TontineView[] }) {
         <dl className="divide-y divide-line">
           <KeyValue label={t('Cotisations attendues à date')} value={formatMoney(sum((v) => v.totals.expectedToDate))} />
           <KeyValue label={t('Total reçu (confirmé)')} value={formatMoney(sum((v) => v.balance.contributions))} strong />
+          {sum((v) => v.totals.paidAhead) > 0 && <KeyValue label={t('dont versé en avance')} value={formatMoney(sum((v) => v.totals.paidAhead))} />}
+          {sum((v) => v.totals.surplusToDate) > 0 && <KeyValue label={t('dont excédents versés')} value={formatMoney(sum((v) => v.totals.surplusToDate))} />}
           <KeyValue label={t('Reste à recevoir à date')} value={formatMoney(sum((v) => v.totals.remainingToDate))} />
           <KeyValue label={t('Cotisations en retard')} value={String(sum((v) => v.totals.lateCount))} />
           <KeyValue label={t('Distributions et retraits')} value={formatMoney(sum((v) => v.balance.payouts + v.balance.withdrawals))} />
@@ -121,6 +123,8 @@ function TontineReport({ v, today }: { v: TontineView; today: string }) {
           <dl className="divide-y divide-line">
             <KeyValue label={t('Attendu à date')} value={formatMoney(v.totals.expectedToDate)} />
             <KeyValue label={t('Reçu (confirmé)')} value={formatMoney(b.contributions)} strong />
+            {v.totals.paidAhead > 0 && <KeyValue label={t('dont versé en avance')} value={formatMoney(v.totals.paidAhead)} />}
+            {v.totals.surplusToDate > 0 && <KeyValue label={t('dont excédents versés')} value={formatMoney(v.totals.surplusToDate)} />}
             <KeyValue label={t('Reste à recevoir')} value={<span className={v.totals.remainingToDate ? 'text-clay-700' : ''}>{formatMoney(v.totals.remainingToDate)}</span>} />
             <KeyValue label={t('En retard')} value={`${v.totals.lateCount} · ${formatMoney(v.totals.lateAmount)}`} />
             <KeyValue label={t('À vérifier (non compté)')} value={formatMoney(b.pendingVerification)} />

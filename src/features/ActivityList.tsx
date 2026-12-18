@@ -1,5 +1,5 @@
 import { Card, EmptyState } from '@/ui/misc';
-import { describeActivity, isFinancial } from '@/i18n/activity';
+import { describeActivity, describeChanges, isFinancial } from '@/i18n/activity';
 import { formatDateTime } from '@/domain/dates';
 import { t } from '@/i18n';
 import { cx } from '@/lib/cx';
@@ -20,16 +20,35 @@ export function ActivityList({ entries, tontineName }: { entries: ActivityEntry[
                 {formatDateTime(a.at)} · {a.actor}
                 {tontineName && a.tontineId ? ` · ${tontineName(a.tontineId) ?? ''}` : ''}
               </p>
-              {(a.before !== undefined || a.after !== undefined) && (a.kind.endsWith('corrected') || a.kind.endsWith('updated') || a.kind.endsWith('rules_changed')) && (
-                <details className="mt-1 text-[13px] text-muted">
-                  <summary className="cursor-pointer font-semibold text-forest">{t('Avant / après')}</summary>
-                  <pre className="mt-1 overflow-x-auto rounded-[10px] bg-ivory p-2 text-[12px] whitespace-pre-wrap">{JSON.stringify({ avant: a.before, après: a.after }, null, 1)}</pre>
-                </details>
-              )}
+              <Changes entry={a} />
             </div>
           </li>
         ))}
       </ol>
     </Card>
+  );
+}
+
+/** Détail avant/après d'une modification, en clair (jamais de données techniques brutes). */
+function Changes({ entry }: { entry: ActivityEntry }) {
+  const lines = describeChanges(entry);
+  if (lines.length === 0) return null;
+  return (
+    <details className="mt-1 text-[13.5px]">
+      <summary className="cursor-pointer font-semibold text-forest">{t('Voir le détail')}</summary>
+      <dl className="mt-1.5 flex flex-col gap-1 rounded-[10px] bg-ivory px-3 py-2">
+        {lines.map((l) => (
+          <div key={l.label} className="flex flex-wrap gap-x-2">
+            <dt className="text-muted">{l.label}</dt>
+            <dd className="tabular">
+              <span className="text-muted line-through decoration-line-strong">{l.before}</span>
+              <span className="mx-1.5 text-muted" aria-hidden>→</span>
+              <span className="sr-only">{t('devient')} </span>
+              <span className="font-semibold text-ink">{l.after}</span>
+            </dd>
+          </div>
+        ))}
+      </dl>
+    </details>
   );
 }

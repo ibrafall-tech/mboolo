@@ -223,6 +223,10 @@ export interface TontineTotals {
   lateCount: number;
   lateAmount: Money;
   expectedTotal: Money;
+  /** Cotisations confirmées sur des tours pas encore échus (paiements en avance). */
+  paidAhead: Money;
+  /** Versé au-delà de la part attendue sur les tours échus (excédents). */
+  surplusToDate: Money;
 }
 
 /**
@@ -240,12 +244,17 @@ export function tontineTotals(
   let lateCount = 0;
   let lateAmount = 0;
   let expectedTotal = 0;
+  let paidAhead = 0;
+  let surplusToDate = 0;
   for (const p of periods) {
     const s = summarizePeriod(p, ops, today, graceDays);
     expectedTotal += s.expected;
     if (compareISO(p.dueDate, today) <= 0) {
       expectedToDate += s.expected;
       remainingToDate += s.remaining;
+      surplusToDate += s.surplus;
+    } else {
+      paidAhead += s.confirmed;
     }
     for (const m of s.members) {
       if (m.isLate) {
@@ -255,5 +264,5 @@ export function tontineTotals(
     }
   }
   const confirmed = sumMoney(ops.filter((o) => o.type === 'contribution' && isCounted(o)).map((o) => o.amount));
-  return { expectedToDate, confirmed, remainingToDate, lateCount, lateAmount, expectedTotal };
+  return { expectedToDate, confirmed, remainingToDate, lateCount, lateAmount, expectedTotal, paidAhead, surplusToDate };
 }

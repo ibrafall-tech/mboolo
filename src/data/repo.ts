@@ -6,7 +6,7 @@
  * Les opérations financières ne sont jamais supprimées : elles sont annulées ou rectifiées.
  */
 import { db, type SyncTable } from './db';
-import { compareISO, dueDateFor, isValidISODate, todayISO } from '@/domain/dates';
+import { compareISO, dueDateFor, isValidISODate, nextDueDate, todayISO } from '@/domain/dates';
 import { allocatePayment, currentPeriod, plannedPayout } from '@/domain/ledger';
 import { isValidMoney } from '@/domain/money';
 import { applyNewOrder, buildSchedule, drawOrder, reorderablePeriods, shiftOpenPeriods } from '@/domain/schedule';
@@ -346,7 +346,8 @@ export async function addMember(tontineId: ID, input: NewMemberInput): Promise<I
       const allActive = (await db.memberships.where('tontineId').equals(tontineId).toArray()).filter((m) => m.status === 'active').map((m) => m.id);
       const p: Period = {
         id: uid(), tontineId, index,
-        dueDate: dueDateFor(t.rules.startDate, t.rules.frequency, index),
+        // Après le dernier tour réel : le calendrier a pu être décalé par une pause.
+        dueDate: last ? nextDueDate(last.dueDate, t.rules.frequency, t.rules.startDate) : dueDateFor(t.rules.startDate, t.rules.frequency, index),
         expectedPerMember: t.rules.amount,
         eligible: allActive,
         exempted: [], beneficiaryId: ms.id, version: 1, updatedAt: at,

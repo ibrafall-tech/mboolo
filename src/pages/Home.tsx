@@ -1,6 +1,6 @@
 import { useMemo } from 'react';
 import { Link } from 'react-router';
-import { Bell, ChevronRight, Plus, Gift, HandCoins, CalendarClock } from 'lucide-react';
+import { Bell, Check, ChevronRight, Plus, Gift, HandCoins, CalendarClock } from 'lucide-react';
 import { useAllBundles, useActivity, useSetting } from '@/data/hooks';
 import { buildView, agendaItems, computeReminders, type TontineView } from '@/features/model';
 import { useActions } from '@/features/actions/ActionsProvider';
@@ -118,7 +118,7 @@ export default function Home() {
             <SectionTitle id="suivre">{t('Cotisations à suivre')}</SectionTitle>
             {followUpsSorted.length === 0 ? (
               <Card className="flex items-center gap-3 p-4 text-[15px] text-muted">
-                <span className="flex size-10 items-center justify-center rounded-full bg-sage-100 text-forest">✓</span>
+                <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-sage-100 text-forest"><Check className="size-5" aria-hidden /></span>
                 {t('Tout le monde est à jour. Rien à relancer pour le moment.')}
               </Card>
             ) : (
@@ -131,12 +131,12 @@ export default function Home() {
                       <span className="hidden sm:block"><Avatar name={mv.person.fullName} /></span>
                       <div className="min-w-0 flex-1">
                         <p className="truncate font-semibold">{mv.person.fullName}</p>
-                        <p className="flex flex-wrap items-center gap-x-1.5">
+                        <p className="flex flex-wrap items-center gap-x-2">
                           <StatusBadge status={m.status} late={m.isLate} compact />
-                          <span className="tabular text-[13.5px] text-muted">· {m.status === 'to_verify' ? formatMoney(m.toVerify) : t('reste {amount}', { amount: formatMoney(m.remaining) })}</span>
+                          <span className="tabular text-[13.5px] whitespace-nowrap text-muted">{m.status === 'to_verify' ? formatMoney(m.toVerify) : t('reste {amount}', { amount: formatMoney(m.remaining) })}</span>
                         </p>
                         <p className="truncate text-[13.5px] text-muted">
-                          {v.bundle.tontine.name} · {t('tour {n}', { n: period.index + 1 })}
+                          {v.bundle.tontine.name} · {v.bundle.tontine.rules.hasRotation ? t('tour {n}', { n: period.index + 1 }) : t('période {n}', { n: period.index + 1 })}
                         </p>
                       </div>
                       {m.status === 'to_verify' ? (
@@ -170,17 +170,17 @@ export default function Home() {
             ) : (
               <Card className="divide-y divide-line">
                 {upcoming.map((i) => (
-                  <Link key={i.key} to={`/tontines/${i.tontineId}`} className="press flex items-center gap-3 px-4 py-3 hover:bg-ivory/60">
+                  <Link key={i.key} to={`/tontines/${i.tontineId}?periode=${i.turn - 1}`} className="press flex items-center gap-3 px-4 py-3 hover:bg-ivory/60">
                     <span className={cx('flex size-10 shrink-0 items-center justify-center rounded-[12px]', i.kind === 'payout' ? 'bg-clay-100 text-clay-700' : 'bg-sage-100 text-forest')}>
                       {i.kind === 'payout' ? <Gift className="size-5" aria-hidden /> : <HandCoins className="size-5" aria-hidden />}
                     </span>
                     <div className="min-w-0 flex-1">
                       <p className="truncate font-semibold">
-                        {i.kind === 'payout' ? t('Distribution à {name}', { name: i.title }) : t('Cotisations du tour {n}', { n: i.turn })}
+                        {i.kind === 'payout' ? t('Distribution à {name}', { name: i.title }) : i.rotation ? t('Cotisations · tour {n}', { n: i.turn }) : t('Cotisations · période {n}', { n: i.turn })}
                       </p>
                       <p className="truncate text-[14px] text-muted">{i.tontineName}</p>
                     </div>
-                    <div className="text-right">
+                    <div className="shrink-0 text-right">
                       <p className="text-[14px] font-semibold text-ink">{relativeDay(i.date, today)}</p>
                       <p className="tabular text-[13px] text-muted">{formatMoney(i.amount)}</p>
                     </div>

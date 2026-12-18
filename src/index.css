@@ -4,7 +4,7 @@
  * Design system Mboolo
  * Couleurs : ivoire lumineux, vert profond (confiance), terre cuite (chaleur, accent rare).
  * Contrastes vérifiés AA : texte #222A25 / ivoire ≈ 13:1, muted #5F655D ≈ 5,6:1,
- * vert #244E43 / blanc ≈ 9,4:1, terre cuite texte #A0553A / blanc ≈ 5,2:1.
+ * vert #244E43 / blanc ≈ 9,4:1, terre cuite texte #A0553A / blanc ≈ 5,2:1, faint #6B7068 / blanc ≈ 5,1:1.
  */
 @theme {
   --font-sans: 'Figtree Variable', 'Segoe UI', system-ui, -apple-system, Roboto, sans-serif;
@@ -15,7 +15,8 @@
   --color-surface: #ffffff;
   --color-ink: #222a25;
   --color-muted: #5f655d;
-  --color-faint: #8a8f86;
+  /* Assombri pendant l'audit : #8a8f86 n'atteignait que 3,3:1 sur blanc (AA exige 4,5:1 pour le texte). */
+  --color-faint: #6b7068;
   --color-line: #e9e5db;
   --color-line-strong: #d8d2c4;
 

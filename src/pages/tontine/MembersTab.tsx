@@ -50,7 +50,7 @@ export default function MembersTab({ view, today }: { view: TontineView; today: 
                   <span className="truncate font-semibold">{m.person.fullName}</span>
                   {m.status !== 'active' && <Pill>{membershipLabel(m.status)}</Pill>}
                 </p>
-                <p className="tabular truncate text-[13.5px] text-muted">
+                <p className="tabular text-[13.5px] text-muted">
                   {t('{amount} versés', { amount: formatMoney(s.paid) })}
                   {s.turn && tontine.rules.hasRotation ? ` · ${t('tour {n}', { n: s.turn.index + 1 })}` : ''}
                   {s.late > 0 ? ` · ` : ''}

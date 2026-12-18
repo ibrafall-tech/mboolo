@@ -62,6 +62,8 @@ export interface AgendaItem {
   tontineName: string;
   periodId: ID;
   turn: number;
+  /** Tontine avec bénéficiaires : on parle de « tour » ; sinon de « période ». */
+  rotation: boolean;
   title: string;
   detail?: string;
   amount: number;
@@ -84,6 +86,7 @@ export function agendaItems(views: readonly TontineView[], today: ISODate): Agen
         tontineName: tontine.name,
         periodId: p.id,
         turn: p.index + 1,
+        rotation: tontine.rules.hasRotation,
         title: 'Cotisations',
         detail: `${s.paidCount}/${s.payingCount}`,
         amount: s.expected,
@@ -99,6 +102,7 @@ export function agendaItems(views: readonly TontineView[], today: ISODate): Agen
           tontineName: tontine.name,
           periodId: p.id,
           turn: p.index + 1,
+          rotation: true,
           title: who,
           amount: s.payout?.amount ?? s.expected,
           done: s.payoutDone,

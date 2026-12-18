@@ -59,6 +59,23 @@ export function dueDateFor(startDate: ISODate, frequency: Frequency, index: numb
   }
 }
 
+/**
+ * Échéance qui suit `previous` d'un pas de fréquence. Sert à prolonger un calendrier qui a pu
+ * être décalé (pause) : on part de la dernière échéance réelle, pas de la date de départ.
+ */
+export function nextDueDate(previous: ISODate, frequency: Frequency, startDate: ISODate): ISODate {
+  switch (frequency) {
+    case 'daily':
+      return addDays(previous, 1);
+    case 'weekly':
+      return addDays(previous, 7);
+    case 'biweekly':
+      return addDays(previous, 14);
+    case 'monthly':
+      return addMonths(previous, 1, toUTC(startDate).getUTCDate());
+  }
+}
+
 export function diffDays(a: ISODate, b: ISODate): number {
   return Math.round((toUTC(a).getTime() - toUTC(b).getTime()) / 86_400_000);
 }

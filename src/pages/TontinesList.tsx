@@ -88,7 +88,7 @@ function TontineRow({ v }: { v: TontineView }) {
             {tontine.status !== 'active' && <Pill tone={tontine.status === 'paused' ? 'ochre' : 'neutral'}>{statusLabel(tontine.status)}</Pill>}
             {tontine.isDemo && <Pill tone="ochre">{t('Démo')}</Pill>}
           </div>
-          <p className="truncate text-[14px] text-muted">
+          <p className="text-[14px] text-muted">
             {typeLabel(tontine.type)} · {formatMoney(tontine.rules.amount)} · {frequencyLabel(tontine.rules.frequency).toLowerCase()} · {plural(activeMembers, '{n} membre', '{n} membres')}
           </p>
         </div>

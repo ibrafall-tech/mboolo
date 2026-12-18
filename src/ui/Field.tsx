@@ -105,7 +105,14 @@ export function MoneyField({ label, value, onChange, hint, error, large, autoFoc
             autoFocus={autoFocus}
             placeholder={placeholder}
             value={value === null ? '' : formatAmount(value)}
-            onChange={(e) => onChange(parseMoney(e.target.value))}
+            onChange={(e) => {
+              // Seuls les chiffres comptent : une virgule, un point ou une lettre tapés par erreur sont ignorés
+              // au lieu d'effacer le champ. Au-delà du plafond, la saisie précédente est conservée.
+              const digits = e.target.value.replace(/\D/g, '');
+              if (!digits) return onChange(null);
+              const parsed = parseMoney(digits);
+              if (parsed !== null) onChange(parsed);
+            }}
             className={cx(control, 'tabular pr-20', large ? 'h-16 font-display text-[28px] font-semibold' : 'h-12')}
           />
           <span className="pointer-events-none absolute top-1/2 right-4 -translate-y-1/2 text-[15px] font-semibold text-muted">FCFA</span>

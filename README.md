@@ -122,9 +122,9 @@ Mesure Lighthouse (mobile simulé, version de production, avant l'audit de déce
 
 | | |
 |---|---|
-| Application | **https://mboolo.vercel.app** |
+| Application | **https://mboolo-app.vercel.app** |
 | Dépôt | [github.com/ibrafall-tech/mboolo](https://github.com/ibrafall-tech/mboolo) (privé) |
-| Hébergement | Vercel, projet `mboolo`, relié au dépôt GitHub |
+| Hébergement | Vercel, projet `mboolo`, relié au dépôt GitHub (`mboolo.vercel.app` est déjà réservé par un autre projet Vercel) |
 | Branche de production | `main` |
 
 La configuration est versionnée dans [`vercel.json`](vercel.json) : préréglage Vite, `npm ci`, `npm run build`, sortie `dist/`, réécriture des routes de l'application vers `index.html`, en-têtes de sécurité (`nosniff`, `no-referrer`, `frame-ancestors 'none'`, `Permissions-Policy`) et de cache (`sw.js` jamais mis en cache, `assets/` immuables). La version construite embarque aussi une CSP qui n'autorise que les ressources de l'application ; le jour où un backend est branché, ajoutez son domaine à `connect-src` dans `vite.config.ts`.
@@ -137,7 +137,7 @@ La configuration est versionnée dans [`vercel.json`](vercel.json) : préréglag
 2. Tester : `npm run typecheck`, `npm test`, `npm run build` (et `npm run test:e2e` pour les parcours).
 3. Publier la branche : `git push -u origin ma-modification`, puis ouvrir une Pull Request (`gh pr create`).
 4. GitHub Actions ([`ci.yml`](.github/workflows/ci.yml)) vérifie le typage, les tests, le build et les parcours Chromium ; Vercel publie une **Preview** avec sa propre URL, indiquée dans la Pull Request.
-5. Après fusion dans `main`, Vercel déploie automatiquement en **Production** sur https://mboolo.vercel.app.
+5. Après fusion dans `main`, Vercel déploie automatiquement en **Production** sur https://mboolo-app.vercel.app.
 
 Les utilisateurs voient alors le bandeau « Une nouvelle version de Mboolo est prête » : rien n'est rechargé sans leur accord.
 

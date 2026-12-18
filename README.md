@@ -77,7 +77,7 @@ Barre inférieure à 5 éléments sur mobile : **Accueil · Tontines · [+ Enreg
 
 ## Installation et démarrage
 
-Prérequis : **Node.js 20 ou plus** (développé avec Node 26) et npm.
+Prérequis : **Node.js 26** (version utilisée par Vercel et la CI) et npm.
 
 ```powershell
 npm install

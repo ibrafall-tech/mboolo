@@ -1,0 +1,156 @@
+@import 'tailwindcss';
+
+/*
+ * Design system Mboolo
+ * Couleurs : ivoire lumineux, vert profond (confiance), terre cuite (chaleur, accent rare).
+ * Contrastes vérifiés AA : texte #222A25 / ivoire ≈ 13:1, muted #5F655D ≈ 5,6:1,
+ * vert #244E43 / blanc ≈ 9,4:1, terre cuite texte #A0553A / blanc ≈ 5,2:1.
+ */
+@theme {
+  --font-sans: 'Figtree Variable', 'Segoe UI', system-ui, -apple-system, Roboto, sans-serif;
+  --font-display: 'Fraunces Variable', Georgia, 'Times New Roman', serif;
+
+  --color-ivory: #f7f5ef;
+  --color-ivory-deep: #efebe1;
+  --color-surface: #ffffff;
+  --color-ink: #222a25;
+  --color-muted: #5f655d;
+  --color-faint: #8a8f86;
+  --color-line: #e9e5db;
+  --color-line-strong: #d8d2c4;
+
+  --color-forest-950: #14302a;
+  --color-forest-900: #1b3d34;
+  --color-forest: #244e43;
+  --color-forest-700: #2f6253;
+  --color-sage: #477a65;
+  --color-sage-200: #cfe0d5;
+  --color-sage-100: #e3ede6;
+  --color-sage-50: #f0f5f1;
+
+  --color-clay: #c77b5c;
+  --color-clay-700: #a0553a;
+  --color-clay-200: #efd3c6;
+  --color-clay-100: #f7e7df;
+  --color-clay-50: #fbf3ef;
+
+  --color-ochre-700: #7f5a10;
+  --color-ochre-100: #f6ecd3;
+  --color-slate-700: #46525e;
+  --color-slate-100: #e8ecef;
+
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 18px;
+  --radius-xl: 24px;
+
+  --shadow-soft: 0 1px 2px rgb(34 42 37 / 0.04), 0 2px 8px rgb(34 42 37 / 0.04);
+  --shadow-raise: 0 8px 28px rgb(20 48 42 / 0.12), 0 2px 6px rgb(20 48 42 / 0.06);
+
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+
+  --animate-fade-in: fade-in 180ms var(--ease-out) both;
+  --animate-rise: rise 220ms var(--ease-out) both;
+  --animate-sheet: sheet-up 240ms var(--ease-out) both;
+  --animate-pop: pop 220ms var(--ease-out) both;
+
+  @keyframes fade-in {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+  @keyframes rise {
+    from { opacity: 0; transform: translateY(6px); }
+    to { opacity: 1; transform: none; }
+  }
+  @keyframes sheet-up {
+    from { transform: translateY(100%); }
+    to { transform: none; }
+  }
+  @keyframes pop {
+    0% { transform: scale(0.6); opacity: 0; }
+    60% { transform: scale(1.08); opacity: 1; }
+    100% { transform: scale(1); }
+  }
+}
+
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+    -webkit-tap-highlight-color: transparent;
+    background: var(--color-ivory);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    font-feature-settings: 'tnum' 0;
+  }
+  body {
+    min-height: 100dvh;
+    overscroll-behavior-y: none;
+    font-size: 16px;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+  }
+  :focus-visible {
+    outline: 3px solid color-mix(in srgb, var(--color-sage) 70%, white);
+    outline-offset: 2px;
+    border-radius: 6px;
+  }
+  input, select, textarea, button {
+    font: inherit;
+    color: inherit;
+  }
+  /* 16 px minimum dans les champs : évite le zoom automatique de Safari iOS. */
+  input, select, textarea {
+    font-size: max(16px, 1rem);
+  }
+  ::selection {
+    background: var(--color-sage-200);
+  }
+  h1, h2, h3 {
+    text-wrap: balance;
+  }
+}
+
+@layer components {
+  .font-display {
+    font-family: var(--font-display);
+    font-optical-sizing: auto;
+    letter-spacing: -0.01em;
+  }
+  .tabular {
+    font-variant-numeric: tabular-nums;
+  }
+  .pt-safe { padding-top: env(safe-area-inset-top); }
+  .pb-safe { padding-bottom: env(safe-area-inset-bottom); }
+  .eyebrow {
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--color-muted);
+  }
+  .press {
+    transition: transform 150ms var(--ease-out), background-color 150ms var(--ease-out), box-shadow 150ms var(--ease-out), color 150ms;
+  }
+  .press:active:not(:disabled) {
+    transform: scale(0.97);
+  }
+  .scrollbar-none {
+    scrollbar-width: none;
+  }
+  .scrollbar-none::-webkit-scrollbar { display: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 1ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 1ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+@media print {
+  .no-print { display: none !important; }
+  body { background: white; }
+}

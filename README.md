@@ -118,18 +118,52 @@ Mesure Lighthouse (mobile simulé, version de production, avant l'audit de déce
 
 ## Build et déploiement
 
+### En production
+
+| | |
+|---|---|
+| Application | **https://mboolo.vercel.app** |
+| Dépôt | [github.com/ibrafall-tech/mboolo](https://github.com/ibrafall-tech/mboolo) (privé) |
+| Hébergement | Vercel, projet `mboolo`, relié au dépôt GitHub |
+| Branche de production | `main` |
+
+La configuration est versionnée dans [`vercel.json`](vercel.json) : préréglage Vite, `npm ci`, `npm run build`, sortie `dist/`, réécriture des routes de l'application vers `index.html`, en-têtes de sécurité (`nosniff`, `no-referrer`, `frame-ancestors 'none'`, `Permissions-Policy`) et de cache (`sw.js` jamais mis en cache, `assets/` immuables). La version construite embarque aussi une CSP qui n'autorise que les ressources de l'application ; le jour où un backend est branché, ajoutez son domaine à `connect-src` dans `vite.config.ts`.
+
+**Variables d'environnement** : aucune n'est nécessaire dans cette version. Ne créez pas `VITE_SUPABASE_*` sur Vercel tant que la synchronisation n'est pas écrite : le code ne les lit pas.
+
+### Cycle de mise à jour
+
+1. Travailler en local sur une branche : `git switch -c ma-modification`.
+2. Tester : `npm run typecheck`, `npm test`, `npm run build` (et `npm run test:e2e` pour les parcours).
+3. Publier la branche : `git push -u origin ma-modification`, puis ouvrir une Pull Request (`gh pr create`).
+4. GitHub Actions ([`ci.yml`](.github/workflows/ci.yml)) vérifie le typage, les tests, le build et les parcours Chromium ; Vercel publie une **Preview** avec sa propre URL, indiquée dans la Pull Request.
+5. Après fusion dans `main`, Vercel déploie automatiquement en **Production** sur https://mboolo.vercel.app.
+
+Les utilisateurs voient alors le bandeau « Une nouvelle version de Mboolo est prête » : rien n'est rechargé sans leur accord.
+
+### Vérifier, consulter les journaux, revenir en arrière
+
+Ces commandes supposent Vercel CLI installé (`npm i -g vercel`), connecté (`vercel login`) et le dossier lié au projet (`vercel link --project mboolo`).
+
 ```powershell
-npm run build
-npm run preview
+vercel ls mboolo                      # derniers déploiements et leur état
+vercel inspect <url-du-déploiement>   # détail d'un déploiement
+vercel inspect <url-du-déploiement> --logs   # journal du build
+vercel logs                           # journaux récents du projet lié (30 dernières minutes)
+vercel rollback <url-du-déploiement>  # revenir à un déploiement de production antérieur
+vercel promote <url-du-déploiement>   # remettre en production un déploiement précis
+gh run list --repo ibrafall-tech/mboolo   # état des contrôles GitHub Actions
 ```
 
-Le dossier `dist/` est un site statique. Pour le déployer (Netlify, Vercel, Cloudflare Pages, nginx…) :
-- servir en **HTTPS** (obligatoire pour le service worker, sauf sur `localhost`) ;
-- rediriger toutes les routes inconnues vers `/index.html` (application monopage) ;
-- servir `sw.js` et `index.html` sans cache long (`Cache-Control: no-cache`) ; les fichiers de `assets/` peuvent être mis en cache longtemps (noms versionnés) ;
-- la version de production embarque une politique de sécurité du contenu (CSP, balise `meta`) qui n'autorise que les ressources de l'application elle-même. Si possible, ajoutez aussi côté serveur `X-Content-Type-Options: nosniff`, `Referrer-Policy: no-referrer` et `Content-Security-Policy: frame-ancestors 'none'` (non applicable par balise `meta`). Le jour où un backend est branché, ajoutez son domaine à `connect-src` dans `vite.config.ts`.
+Le tableau de bord Vercel (projet `mboolo` → *Deployments*) permet les mêmes opérations. Pour annuler durablement une modification, préférez `git revert <commit>` puis un push sur `main`.
 
-Mises à jour : quand une nouvelle version est déployée, un bandeau « Une nouvelle version de Mboolo est prête » propose de mettre à jour ; rien n'est rechargé sans l'accord de l'utilisateur.
+### Autre hébergeur
+
+Le dossier `dist/` est un site statique (`npm run build`, puis `npm run preview` pour le tester). Sur un autre hébergeur : servir en **HTTPS**, rediriger les routes inconnues vers `/index.html`, servir `sw.js` et `index.html` sans cache long, et reprendre les en-têtes de `vercel.json`.
+
+### Dépendances
+
+`npm audit` signale 4 alertes « modérées » dans `glob`/`minimatch`, utilisés uniquement au build par `workbox-build` (vite-plugin-pwa) : rien n'est livré au navigateur (`npm audit --omit=dev` : 0). La seule correction proposée rétrograde vite-plugin-pwa ; à revoir à la prochaine version de workbox.
 
 ## Installer l'application sur un téléphone
 

@@ -58,7 +58,7 @@ export default function Help() {
                     <li className="flex gap-3"><Step n={2} /> <span>{t('Touchez le bouton Partager')} <Share className="inline size-4 align-[-2px] text-forest" aria-label={t('Partager')} /> {t('en bas de l’écran (ou en haut sur iPad).')}</span></li>
                     <li className="flex gap-3"><Step n={3} /> <span>{t('Choisissez « Sur l’écran d’accueil »')} <SquarePlus className="inline size-4 align-[-2px] text-forest" aria-hidden />{t(', puis « Ajouter ».')}</span></li>
                   </ol>
-                  {isIOS() && <p className="mt-3 text-[13.5px] text-muted">{t('Sur iPhone, l’installation se fait uniquement depuis Safari. Les données de l’app installée sont distinctes de celles de Safari : installez-la avant de commencer, ou utilisez une sauvegarde pour transférer vos données.')}</p>}
+                  {isIOS() && <p className="mt-3 text-[13.5px] text-muted">{t('Sur iPhone, utilisez de préférence Safari (depuis iOS 16.4, le bouton Partager de Chrome le permet aussi). Les données de l’app installée sont distinctes de celles de Safari : installez-la avant de commencer, ou utilisez une sauvegarde pour transférer vos données.')}</p>}
                 </Card>
                 <Card className="p-4">
                   <h3 className="font-semibold">Android (Chrome)</h3>

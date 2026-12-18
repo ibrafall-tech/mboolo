@@ -6,7 +6,7 @@ import { Logo, PageSkeleton } from '@/ui/misc';
 import { useOnline } from '@/lib/useNetwork';
 import { useSetting } from '@/data/hooks';
 import { useActions } from '@/features/actions/ActionsProvider';
-import { useRegisterSW } from 'virtual:pwa-register/react';
+import { useServiceWorkerUpdate } from '@/lib/sw';
 import { t } from '@/i18n';
 import { DailyReminder } from '@/features/DailyReminder';
 
@@ -46,23 +46,16 @@ function OfflineBanner() {
 }
 
 function UpdatePrompt() {
-  const {
-    needRefresh: [needRefresh, setNeedRefresh],
-    updateServiceWorker,
-  } = useRegisterSW({
-    onRegisteredSW(_url, reg) {
-      if (reg) setInterval(() => reg.update().catch(() => undefined), 60 * 60 * 1000);
-    },
-  });
+  const { needRefresh, dismiss, apply } = useServiceWorkerUpdate();
   if (!needRefresh) return null;
   return (
     <div role="status" className="no-print flex items-center gap-3 bg-sage-100 px-4 py-2 text-[14px] text-forest">
       <RefreshCw className="size-4 shrink-0" aria-hidden />
       <p className="min-w-0 flex-1">{t('Une nouvelle version de Mboolo est prête.')}</p>
-      <button type="button" className="press rounded-full px-2 py-1 font-semibold underline underline-offset-2" onClick={() => setNeedRefresh(false)}>
+      <button type="button" className="press rounded-full px-2 py-1 font-semibold underline underline-offset-2" onClick={dismiss}>
         {t('Plus tard')}
       </button>
-      <button type="button" className="press rounded-full bg-forest px-3 py-1.5 font-semibold text-white" onClick={() => updateServiceWorker(true)}>
+      <button type="button" className="press rounded-full bg-forest px-3 py-1.5 font-semibold text-white" onClick={() => void apply()}>
         {t('Mettre à jour')}
       </button>
     </div>

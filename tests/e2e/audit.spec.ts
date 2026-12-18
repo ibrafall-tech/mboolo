@@ -117,3 +117,18 @@ test('aucun montant tronqué ni coupé sur un petit écran', async ({ page }) =>
     expect(clipped, r).toEqual([]);
   }
 });
+
+test('le service worker est actif dès la page d’accueil, avant toute saisie', async ({ page, context }) => {
+  await page.goto('/');
+  await expect(page).toHaveURL(/bienvenue/);
+  await page.evaluate(async () => {
+    await navigator.serviceWorker.ready;
+  });
+  await page.reload();
+  await expect.poll(() => page.evaluate(() => !!navigator.serviceWorker.controller)).toBe(true);
+  // L'app installée depuis cet écran doit pouvoir démarrer hors ligne.
+  await context.setOffline(true);
+  await page.reload();
+  await expect(page.getByRole('button', { name: 'Créer ma première tontine' })).toBeVisible();
+  await context.setOffline(false);
+});

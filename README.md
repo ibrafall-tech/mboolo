@@ -122,7 +122,7 @@ Mesure Lighthouse (mobile simulé, version de production, avant l'audit de déce
 
 | | |
 |---|---|
-| Application | **https://mboolo-app.vercel.app** |
+| Application | **https://mboolo-sn.vercel.app** |
 | Dépôt | [github.com/ibrafall-tech/mboolo](https://github.com/ibrafall-tech/mboolo) (privé) |
 | Hébergement | Vercel, projet `mboolo`, relié au dépôt GitHub (`mboolo.vercel.app` est déjà réservé par un autre projet Vercel) |
 | Branche de production | `main` |
@@ -137,7 +137,7 @@ La configuration est versionnée dans [`vercel.json`](vercel.json) : préréglag
 2. Tester : `npm run typecheck`, `npm test`, `npm run build` (et `npm run test:e2e` pour les parcours).
 3. Publier la branche : `git push -u origin ma-modification`, puis ouvrir une Pull Request (`gh pr create`).
 4. GitHub Actions ([`ci.yml`](.github/workflows/ci.yml)) vérifie le typage, les tests, le build et les parcours Chromium ; Vercel publie une **Preview** avec sa propre URL, indiquée dans la Pull Request.
-5. Après fusion dans `main`, Vercel déploie automatiquement en **Production** sur https://mboolo-app.vercel.app.
+5. Après fusion dans `main`, Vercel déploie automatiquement en **Production** sur https://mboolo-sn.vercel.app.
 
 Les utilisateurs voient alors le bandeau « Une nouvelle version de Mboolo est prête » : rien n'est rechargé sans leur accord.
 

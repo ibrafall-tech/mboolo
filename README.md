@@ -4,6 +4,36 @@
 
 > Mboolo est un **outil de suivi**. Elle ne détient pas d'argent, ne garantit aucun paiement et n'effectue aucune transaction avec Wave, Orange Money ou une banque. Les paiements sont saisis à la main.
 
+[![CI](https://github.com/ibrafall-tech/mboolo/actions/workflows/ci.yml/badge.svg)](https://github.com/ibrafall-tech/mboolo/actions/workflows/ci.yml)
+
+**Essayer : [mboolo-sn.vercel.app](https://mboolo-sn.vercel.app)** — choisissez « Découvrir avec un exemple » pour parcourir des données fictives, puis installez l'app sur votre écran d'accueil (Plus → Aide et installation).
+
+## Aperçu
+
+Captures réalisées sur la version en ligne avec le jeu de démonstration : **toutes les données sont fictives**.
+
+<table>
+  <tr>
+    <td align="center" width="33%"><img src="docs/screenshots/02-accueil.png" alt="Accueil : la tontine la plus urgente, ce qu'il reste à recevoir et les cotisations à suivre" width="260"><br><sub><b>Accueil</b> — l'essentiel du jour</sub></td>
+    <td align="center" width="33%"><img src="docs/screenshots/03-tontine.png" alt="Détail d'une tontine tournante : tour en cours, collecte confirmée, prochain bénéficiaire" width="260"><br><sub><b>Une tontine</b> — le tour en cours</sub></td>
+    <td align="center" width="33%"><img src="docs/screenshots/04-cotisation-partielle.png" alt="Saisie d'une cotisation de 12 000 FCFA sur 20 000 : paiement partiel, reste 8 000 FCFA" width="260"><br><sub><b>Encaisser</b> — même un paiement partiel</sub></td>
+  </tr>
+  <tr>
+    <td align="center"><img src="docs/screenshots/05-beneficiaires.png" alt="Ordre de passage des bénéficiaires : tours distribués, à distribuer et à venir" width="260"><br><sub><b>Bénéficiaires</b> — l'ordre de passage</sub></td>
+    <td align="center"><img src="docs/screenshots/07-agenda.png" alt="Agenda : échéances à régulariser et distributions" width="260"><br><sub><b>Agenda</b> — échéances et retards</sub></td>
+    <td align="center"><img src="docs/screenshots/06-rapports.png" alt="Rapports : attendu, reçu, versé en avance, reste à recevoir" width="260"><br><sub><b>Rapports</b> — des totaux qui se rapprochent</sub></td>
+  </tr>
+  <tr>
+    <td align="center"><img src="docs/screenshots/01-bienvenue.png" alt="Écran de bienvenue de Mboolo" width="260"><br><sub><b>Bienvenue</b> — sans compte, sans connexion</sub></td>
+    <td align="center"><img src="docs/screenshots/08-installation.png" alt="Aide à l'installation sur iPhone et Android" width="260"><br><sub><b>Installation</b> — iPhone et Android</sub></td>
+    <td></td>
+  </tr>
+</table>
+
+<p align="center"><img src="docs/screenshots/09-ordinateur.png" alt="Mboolo sur grand écran : navigation latérale et tontines en cours" width="860"><br><sub><b>Sur ordinateur</b> — la même application, en colonne latérale</sub></p>
+
+Les captures se régénèrent avec `node scripts/screenshots.mjs` (Playwright, données de démonstration).
+
 ---
 
 ## Sommaire
@@ -123,7 +153,7 @@ Mesure Lighthouse (mobile simulé, version de production, avant l'audit de déce
 | | |
 |---|---|
 | Application | **https://mboolo-sn.vercel.app** |
-| Dépôt | [github.com/ibrafall-tech/mboolo](https://github.com/ibrafall-tech/mboolo) (privé) |
+| Dépôt | [github.com/ibrafall-tech/mboolo](https://github.com/ibrafall-tech/mboolo) (public) |
 | Hébergement | Vercel, projet `mboolo`, relié au dépôt GitHub (`mboolo.vercel.app` est déjà réservé par un autre projet Vercel) |
 | Branche de production | `main` |
 

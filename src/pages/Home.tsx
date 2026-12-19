@@ -175,7 +175,7 @@ export default function Home() {
                       {i.kind === 'payout' ? <Gift className="size-5" aria-hidden /> : <HandCoins className="size-5" aria-hidden />}
                     </span>
                     <div className="min-w-0 flex-1">
-                      <p className="truncate font-semibold">
+                      <p className="leading-snug font-semibold break-words">
                         {i.kind === 'payout' ? t('Distribution à {name}', { name: i.title }) : i.rotation ? t('Cotisations · tour {n}', { n: i.turn }) : t('Cotisations · période {n}', { n: i.turn })}
                       </p>
                       <p className="truncate text-[14px] text-muted">{i.tontineName}</p>

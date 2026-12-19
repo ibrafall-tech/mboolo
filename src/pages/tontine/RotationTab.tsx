@@ -69,7 +69,7 @@ export default function RotationTab({ view, today }: { view: TontineView; today:
                 </span>
                 {m ? <Avatar name={m.person.fullName} size={36} muted={m.status !== 'active'} /> : <span className="size-9 rounded-full bg-ivory-deep" />}
                 <div className="min-w-0 flex-1">
-                  <p className="truncate font-semibold">
+                  <p className="leading-snug font-semibold break-words">
                     {m ? <Link to={`/membres/${m.personId}`} className="hover:underline">{m.person.fullName}</Link> : t('Non défini')}
                   </p>
                   <p className="text-[13.5px] text-muted">{formatDate(p.dueDate)}{m && m.status !== 'active' ? ` · ${t('membre inactif')}` : ''}</p>
